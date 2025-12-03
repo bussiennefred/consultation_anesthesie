@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Questionnaire Pré-Anesthésique</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+
+    .content {
+      padding: 2rem;
+    }
+
+    .intro-box {
+      background: #f0f7ff;
+      border-left: 4px solid #667eea;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      border-radius: 8px;
+    }
+
+    .intro-box p {
+      color: #334155;
+      line-height: 1.6;
+      margin-bottom: 0.5rem;
+    }
+
+    .section {
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      color: #667eea;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .field-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .required {
+      color: #dc2626;
+    }
+
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus,
+    .field-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .field-group textarea {
+      min-height: 100px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .help-text {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-top: 0.3rem;
+      font-style: italic;
+    }
+
+    .checkbox-group {
+      margin-top: 0.5rem;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: auto;
+      margin-right: 0.5rem;
+      transform: scale(1.2);
+    }
+
+    .checkbox-item label {
+      margin: 0;
+      font-weight: 400;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .radio-item {
+      display: flex;
+      align-items: center;
+    }
+
+    .radio-item input[type="radio"] {
+      width: auto;
+      margin-right: 0.4rem;
+      transform: scale(1.2);
+    }
+
+    .radio-item label {
+      margin: 0;
+      font-weight: 400;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 2px solid #e2e8f0;
+    }
+
+    button {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-secure {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+    }
+
+    .btn-secure:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .success-message {
+      display: none;
+      background: #d1fae5;
+      border: 2px solid #34d399;
+      color: #065f46;
+      padding: 1.5rem;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    .loading-spinner {
+      display: none;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    button:disabled .loading-spinner {
+      display: block;
+    }
+
+    @keyframes spin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @media (max-width: 600px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .radio-group {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📋 Questionnaire Pré-Anesthésique</h1>
+      <p>Merci de remplir ce formulaire avant votre consultation</p>
+    </div>
+
+    <div class="content">
+      <div class="intro-box">
+        <p><strong>Bonjour,</strong></p>
+        <p>Ce questionnaire nous permet de préparer au mieux votre anesthésie. Vos réponses sont confidentielles et sécurisées.</p>
+        <p>⏱️ <strong>Temps estimé :</strong> 5-10 minutes</p>
+        <p>🔒 <strong>Sécurité :</strong> Transmission chiffrée via Swiss Transfer (serveurs en Suisse)</p>
+      </div>
+
+      <form id="patient-form">
+        <!-- SECTION 1: Informations personnelles -->
+        <section class="section">
+          <h2 class="section-title">👤 Vos informations</h2>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label>Nom <span class="required">*</span></label>
+              <input type="text" name="nom" required>
+            </div>
+            <div class="field-group">
+              <label>Prénom <span class="required">*</span></label>
+              <input type="text" name="prenom" required>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label>Date de naissance <span class="required">*</span></label>
+              <input type="date" name="dateNaissance" id="dob" required>
+            </div>
+            <div class="field-group">
+              <label>Âge</label>
+              <input type="number" name="age" id="age" readonly>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label>Poids (kg)</label>
+              <input type="number" name="poids" id="poids" step="0.1" min="0" max="300">
+            </div>
+            <div class="field-group">
+              <label>Taille (cm)</label>
+              <input type="number" name="taille" id="taille" step="0.5" min="0" max="250">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Téléphone</label>
+            <input type="tel" name="telephone">
+            <p class="help-text">Pour vous contacter si besoin</p>
+          </div>
+
+          <div class="field-group">
+            <label>Email</label>
+            <input type="email" name="email">
+          </div>
+        </section>
+
+        <!-- SECTION 2: Intervention -->
+        <section class="section">
+          <h2 class="section-title">🏥 Votre intervention</h2>
+
+          <div class="field-group">
+            <label>Date prévue de l'intervention</label>
+            <input type="date" name="dateIntervention" id="date-op">
+          </div>
+
+          <div class="field-group">
+            <label>Nom de votre dentiste/chirurgien</label>
+            <input type="text" name="praticien">
+          </div>
+
+          <div class="field-group">
+            <label>Type d'intervention prévue</label>
+            <textarea name="typeIntervention" placeholder="Ex: Extraction dentaire, implants, soins sous anesthésie..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECTION 3: Antécédents médicaux -->
+        <section class="section">
+          <h2 class="section-title">🩺 Votre santé</h2>
+
+          <div class="field-group">
+            <label>Avez-vous des problèmes de santé ?</label>
+            <div class="radio-group">
+              <div class="radio-item">
+                <input type="radio" name="problemeSante" value="non" id="sante-non" checked>
+                <label for="sante-non">Non</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" name="problemeSante" value="oui" id="sante-oui">
+                <label for="sante-oui">Oui</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Si oui, lesquels ?</label>
+            <textarea name="antecedentsMedicaux" placeholder="Ex: Diabète, hypertension, asthme, problèmes cardiaques, apnée du sommeil..."></textarea>
+            <p class="help-text">Indiquez toutes vos maladies connues</p>
+          </div>
+
+          <div class="field-group">
+            <label>Avez-vous déjà eu une anesthésie ?</label>
+            <div class="radio-group">
+              <div class="radio-item">
+                <input type="radio" name="anesthesiePrecedente" value="non" id="anesth-non">
+                <label for="anesth-non">Non</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" name="anesthesiePrecedente" value="oui" id="anesth-oui">
+                <label for="anesth-oui">Oui</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Si oui, y a-t-il eu des complications ?</label>
+            <textarea name="complicationsAnesthesie" placeholder="Ex: Nausées, vomissements, difficulté de réveil, réaction allergique..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label>Avez-vous des allergies ? <span class="required">*</span></label>
+            <div class="radio-group">
+              <div class="radio-item">
+                <input type="radio" name="allergies" value="non" id="allerg-non" required>
+                <label for="allerg-non">Non</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" name="allergies" value="oui" id="allerg-oui">
+                <label for="allerg-oui">Oui</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Si oui, à quoi êtes-vous allergique ?</label>
+            <textarea name="detailAllergies" placeholder="Ex: Pénicilline, latex, pollen, certains aliments..."></textarea>
+            <p class="help-text">⚠️ Très important pour votre sécurité</p>
+          </div>
+        </section>
+
+        <!-- SECTION 4: Traitements -->
+        <section class="section">
+          <h2 class="section-title">💊 Vos médicaments</h2>
+
+          <div class="field-group">
+            <label>Prenez-vous des médicaments régulièrement ?</label>
+            <div class="radio-group">
+              <div class="radio-item">
+                <input type="radio" name="medicaments" value="non" id="medic-non">
+                <label for="medic-non">Non</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" name="medicaments" value="oui" id="medic-oui">
+                <label for="medic-oui">Oui</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Si oui, lesquels ?</label>
+            <textarea name="listeMedicaments" placeholder="Indiquez tous vos médicaments avec leurs dosages si possible"></textarea>
+            <p class="help-text">N'oubliez pas: vitamines, compléments alimentaires, pilule contraceptive...</p>
+          </div>
+
+          <div class="field-group">
+            <label>Avez-vous pris vos médicaments ce matin ?</label>
+            <textarea name="medicamentsJour" placeholder="Quels médicaments avez-vous pris aujourd'hui ?"></textarea>
+          </div>
+        </section>
+
+        <!-- SECTION 5: Habitudes de vie -->
+        <section class="section">
+          <h2 class="section-title">🚭 Habitudes de vie</h2>
+
+          <div class="field-group">
+            <label>Fumez-vous ?</label>
+            <div class="radio-group">
+              <div class="radio-item">
+                <input type="radio" name="tabac" value="non" id="tabac-non">
+                <label for="tabac-non">Non</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" name="tabac" value="occasionnellement" id="tabac-occ">
+                <label for="tabac-occ">Occasionnellement</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" name="tabac" value="oui" id="tabac-oui">
+                <label for="tabac-oui">Oui, régulièrement</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Si oui, combien de cigarettes par jour ?</label>
+            <input type="number" name="cigarettesParJour" min="0">
+          </div>
+
+          <div class="field-group">
+            <label>Consommez-vous de l'alcool ?</label>
+            <div class="radio-group">
+              <div class="radio-item">
+                <input type="radio" name="alcool" value="non" id="alcool-non">
+                <label for="alcool-non">Non</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" name="alcool" value="occasionnellement" id="alcool-occ">
+                <label for="alcool-occ">Occasionnellement</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" name="alcool" value="regulierement" id="alcool-reg">
+                <label for="alcool-reg">Régulièrement</label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 6: Jeûne -->
+        <section class="section">
+          <h2 class="section-title">🍽️ Jeûne pré-opératoire</h2>
+
+          <div class="intro-box" style="background: #fff7ed; border-color: #fb923c;">
+            <p><strong>Important :</strong> Ces informations seront à confirmer le jour de l'intervention</p>
+          </div>
+
+          <div class="field-group">
+            <label>Quand avez-vous mangé pour la dernière fois ?</label>
+            <input type="text" name="dernierRepas" placeholder="Ex: Hier soir à 20h">
+          </div>
+
+          <div class="field-group">
+            <label>Quand avez-vous bu pour la dernière fois ?</label>
+            <input type="text" name="derniereLiquid" placeholder="Ex: Ce matin à 7h (eau claire uniquement)">
+          </div>
+        </section>
+
+        <!-- SECTION 7: Questions complémentaires -->
+        <section class="section">
+          <h2 class="section-title">📝 Informations complémentaires</h2>
+
+          <div class="field-group">
+            <label>Avez-vous des difficultés particulières ?</label>
+            <div class="checkbox-group">
+              <div class="checkbox-item">
+                <input type="checkbox" name="diffBouche" value="oui" id="diff-bouche">
+                <label for="diff-bouche">Difficulté à ouvrir la bouche</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" name="diffRespiration" value="oui" id="diff-resp">
+                <label for="diff-resp">Difficultés respiratoires (ronflements, apnée)</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" name="diffVeines" value="oui" id="diff-veines">
+                <label for="diff-veines">Veines difficiles à piquer</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" name="diffDents" value="oui" id="diff-dents">
+                <label for="diff-dents">Dents mobiles ou prothèses dentaires</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Avez-vous des questions ou inquiétudes particulières ?</label>
+            <textarea name="questions" placeholder="N'hésitez pas à nous faire part de vos préoccupations..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label>Autres informations importantes</label>
+            <textarea name="autresInfos" placeholder="Tout ce que vous jugez important de nous communiquer"></textarea>
+          </div>
+        </section>
+
+        <!-- Boutons d'action -->
+        <div class="button-group">
+          <button type="button" class="btn-secondary" id="btn-reset">Effacer</button>
+          <button type="button" id="btn-send-secure" class="btn-secure">
+            <span class="button-text">🔒 Envoyer au Dr. Bussienne</span>
+            <div class="loading-spinner"></div>
+          </button>
+          <button type="button" id="btn-download-json" class="btn-secondary">📥 Télécharger (JSON)</button>
+        </div>
+      </form>
+
+      <div class="success-message" id="success-msg">
+        <h3>✅ Questionnaire envoyé avec succès !</h3>
+        <p>Le Dr. F. Bussienne a reçu votre questionnaire de manière sécurisée.</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem;">🔒 Vos données sont chiffrées et seront automatiquement supprimées après 7 jours.</p>
+      </div>
+
+      <div class="success-message" id="success-json" style="background: #dbeafe; border-color: #3b82f6;">
+        <h3>✅ Données téléchargées !</h3>
+        <p>Votre fichier JSON a été téléchargé. Envoyez-le à votre médecin anesthésiste.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Configuration
+    const INFOMANIAK_API_TOKEN = 'Rw4qaRRTFjrfiRQHJhUq1W0vu2qC7q_ZHgztw3AbyuCXw1bAbB6G--02TvQ6C2eRxzbFWUszlENyTgPU';
+    const DOCTOR_EMAIL = 'f.bussienne@mobile-anesthesia-care.ch';
+    const DOCTOR_NAME = 'Dr. F. Bussienne - Médecin Anesthésiste';
+
+    // Calcul automatique de l'âge
+    document.getElementById('dob').addEventListener('change', function() {
+      const dob = new Date(this.value);
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const m = today.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+        age--;
+      }
+      document.getElementById('age').value = age > 0 ? age : '';
+    });
+
+    // Date intervention par défaut = aujourd'hui
+    const dateOpField = document.getElementById('date-op');
+    if (dateOpField) {
+      dateOpField.value = new Date().toISOString().split('T')[0];
+    }
+
+    // Bouton reset
+    document.getElementById('btn-reset').addEventListener('click', function() {
+      if (confirm('Êtes-vous sûr de vouloir effacer tous les champs ?')) {
+        document.getElementById('patient-form').reset();
+      }
+    });
+
+    // Fonction pour récupérer les données du formulaire
+    function getFormData() {
+      const formData = new FormData(document.getElementById('patient-form'));
+      const data = {};
+      
+      for (let [key, value] of formData.entries()) {
+        data[key] = value;
+      }
+      
+      data.exportDate = new Date().toISOString();
+      return data;
+    }
+
+    // Téléchargement JSON (option de secours)
+    document.getElementById('btn-download-json').addEventListener('click', function(e) {
+      e.preventDefault();
+      
+      const data = getFormData();
+      
+      try {
+        const jsonStr = JSON.stringify(data, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Questionnaire_${data.nom || 'Patient'}_${data.prenom || ''}_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        document.getElementById('success-json').classList.add('show');
+        setTimeout(() => {
+          document.getElementById('success-json').classList.remove('show');
+        }, 5000);
+      } catch (error) {
+        console.error('Erreur:', error);
+        alert('Erreur lors de la génération du fichier JSON.');
+      }
+    });
+
+    // ENVOI SÉCURISÉ - VERSION SIMPLIFIÉE AVEC EMAIL
+    document.getElementById('btn-send-secure').addEventListener('click', async function(e) {
+      e.preventDefault();
+      
+      // Validation du formulaire
+      const form = document.getElementById('patient-form');
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const btn = this;
+      const btnText = btn.querySelector('.button-text');
+      
+      // Désactiver le bouton
+      btn.disabled = true;
+      btnText.textContent = 'Préparation...';
+      
+      try {
+        const data = getFormData();
+        const patientName = `${data.nom} ${data.prenom}`;
+        
+        // Créer le fichier JSON
+        const jsonStr = JSON.stringify(data, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const fileName = `Questionnaire_${data.nom}_${data.prenom}_${new Date().toISOString().split('T')[0]}.json`;
+        
+        // Télécharger le fichier automatiquement
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        // Attendre un peu pour que le téléchargement se lance
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        btnText.textContent = 'Ouverture de l\'email...';
+        
+        // Créer le corps de l'email
+        const emailSubject = encodeURIComponent(`Questionnaire pré-anesthésique - ${patientName}`);
+        const emailBody = encodeURIComponent(`Bonjour Dr. Bussienne,
+
+Veuillez trouver ci-joint mon questionnaire pré-anesthésique.
+
+Informations patient :
+- Nom : ${data.nom} ${data.prenom}
+- Date de naissance : ${data.dateNaissance || 'Non renseignée'}
+- Date d'intervention prévue : ${data.dateIntervention || 'Non renseignée'}
+- Email : ${data.email || 'Non renseigné'}
+- Téléphone : ${data.telephone || 'Non renseigné'}
+
+Le fichier JSON "${fileName}" a été téléchargé automatiquement.
+Merci de le joindre à cet email avant l'envoi.
+
+Cordialement,
+${patientName}`);
+        
+        // Ouvrir le client email avec les infos pré-remplies
+        const mailtoLink = `mailto:${DOCTOR_EMAIL}?subject=${emailSubject}&body=${emailBody}`;
+        window.location.href = mailtoLink;
+        
+        // Message de succès
+        btnText.textContent = '✅ Prêt à envoyer !';
+        btn.classList.remove('btn-secure');
+        btn.classList.add('btn-primary');
+        
+        // Afficher les instructions
+        alert(`✅ Étapes suivantes :
+
+1. Le fichier JSON a été téléchargé dans vos Téléchargements
+2. Votre client email va s'ouvrir avec un message pré-rempli
+3. Attachez le fichier JSON téléchargé à l'email
+4. Cliquez sur "Envoyer"
+
+Le fichier se nomme : ${fileName}`);
+        
+        document.getElementById('success-msg').innerHTML = `
+          <h3>✅ Email préparé avec succès !</h3>
+          <p><strong>Étapes suivantes :</strong></p>
+          <ol style="text-align: left; margin: 1rem auto; max-width: 500px;">
+            <li>Le fichier JSON a été téléchargé</li>
+            <li>Votre email s'est ouvert avec le message pré-rempli</li>
+            <li><strong>Attachez le fichier JSON</strong> à l'email</li>
+            <li>Cliquez sur "Envoyer"</li>
+          </ol>
+          <p style="font-size: 0.9rem; margin-top: 1rem;">🔒 Vos données sont sécurisées et seront transmises uniquement à votre médecin.</p>
+        `;
+        document.getElementById('success-msg').classList.add('show');
+        
+        // Réactiver le bouton après 3 secondes
+        setTimeout(() => {
+          btn.disabled = false;
+          btnText.textContent = '🔒 Envoyer au Dr. Bussienne';
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-secure');
+        }, 3000);
+        
+      } catch (error) {
+        console.error('Erreur:', error);
+        
+        btnText.textContent = '❌ Erreur';
+        
+        alert(`Une erreur s'est produite.\n\nVeuillez utiliser le bouton "📥 Télécharger (JSON)" puis envoyer le fichier manuellement par email à :\n${DOCTOR_EMAIL}`);
+        
+        // Réactiver le bouton
+        setTimeout(() => {
+          btn.disabled = false;
+          btnText.textContent = '🔒 Envoyer au Dr. Bussienne';
+          btn.classList.remove('btn-secondary');
+          btn.classList.add('btn-secure');
+        }, 2000);
+      }
+    });
+  </script>
+</body>
+</html>

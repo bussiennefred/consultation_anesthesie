@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fiche d'anesthésie & V.A.M.M.P.I.R.E – MAC</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b6efd" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Fiche d'anesthésie & Check-list V.A.M.M.P.I.R.E</h1>
+    <p class="subtitle">Mobile Anesthesia Care – Version médecin</p>
+    <div class="status-line">
+      <span>
+        <strong id="checked-count">0</strong>/<span id="total-count">0</span> items cochés
+      </span>
+      <span id="completion-status" class="status"></span>
+    </div>
+    <div class="top-buttons">
+      <button id="btn-import-patient" type="button" class="primary">📥 Importer questionnaire patient</button>
+      <button id="btn-validate" type="button" class="primary">Valider la séance</button>
+      <button id="btn-reset" type="button" class="ghost">Réinitialiser</button>
+      <button id="btn-print" type="button" class="ghost">Exporter en PDF</button>
+      <button id="btn-official" type="button" class="primary">
+        Générer la feuille officielle
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ZONE D'IMPORT PATIENT -->
+    <section class="card" id="import-zone" style="display:none; border: 2px solid #0b6efd; background: #f0f7ff;">
+      <h2>📋 Importation des données patient</h2>
+      <p style="margin-bottom: 1rem; color: #555;">
+        Le patient a rempli un questionnaire pré-anesthésique. Vous pouvez importer ces données ici.
+      </p>
+      <div class="field-group">
+        <label for="import-file">Sélectionner le fichier JSON du patient</label>
+        <input type="file" id="import-file" accept=".json" style="padding: 0.5rem; border: 2px dashed #0b6efd; border-radius: 8px; background: white;">
+        <p class="help-text">💡 Le patient peut générer ce fichier depuis son questionnaire en cliquant sur "Télécharger mes données (JSON)"</p>
+      </div>
+      <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+        <button type="button" id="btn-confirm-import" class="primary">Importer</button>
+        <button type="button" id="btn-cancel-import" class="ghost">Annuler</button>
+      </div>
+    </section>
+
+    <!-- FICHE PATIENT / INTERVENTION -->
+    <section class="card">
+      <h2>Données patient / intervention</h2>
+      <form id="patient-form" class="patient-form">
+        <div class="field-row">
+          <div class="field-group">
+            <label for="date-op">Date de l'intervention *</label>
+            <input id="date-op" name="dateOp" type="date" required />
+          </div>
+          <div class="field-group">
+            <label for="site">Site / cabinet</label>
+            <input id="site" name="site" type="text" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="patientLast">Nom *</label>
+            <input id="patientLast" name="patientLast" type="text" required />
+          </div>
+          <div class="field-group">
+            <label for="patientFirst">Prénom *</label>
+            <input id="patientFirst" name="patientFirst" type="text" required />
+          </div>
+          <div class="field-group">
+            <label for="patient">Initiales</label>
+            <input id="patient" name="patient" type="text" maxlength="10" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="dob">Date de naissance</label>
+            <input id="dob" name="dob" type="date" />
+          </div>
+          <div class="field-group">
+            <label for="age">Âge (ans)</label>
+            <input id="age" name="age" type="number" min="0" max="120" />
+          </div>
+          <div class="field-group">
+            <label for="weight">Poids (kg)</label>
+            <input id="weight" name="weight" type="number" min="0" max="200" step="0.1" />
+          </div>
+          <div class="field-group">
+            <label for="tai">TAI (cm)</label>
+            <input id="tai" name="tai" type="number" min="0" max="250" step="0.5" />
+          </div>
+          <div class="field-group">
+            <label for="bmi">BMI (kg/m²)</label>
+            <input id="bmi" name="bmi" type="number" step="0.1" readonly />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="dentist">Dentiste / chirurgien</label>
+            <input id="dentist" name="dentist" type="text" />
+          </div>
+          <div class="field-group">
+            <label for="asa">ASA</label>
+            <select id="asa" name="asa">
+              <option value="">—</option>
+              <option value="ASA I">ASA I</option>
+              <option value="ASA II">ASA II</option>
+              <option value="ASA III">ASA III</option>
+              <option value="ASA IV">ASA IV</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="telephone">Téléphone patient</label>
+            <input id="telephone" name="telephone" type="tel" />
+          </div>
+          <div class="field-group">
+            <label for="email">Email patient</label>
+            <input id="email" name="email" type="email" />
+          </div>
+        </div>
+      </form>
+      <p class="help-text">Les champs marqués d'un * sont requis pour enregistrer la séance.</p>
+    </section>
+
+    <!-- DONNÉES MÉDICALES -->
+    <section class="card">
+      <h2>Données médicales</h2>
+      <div class="patient-form">
+        <div class="field-group">
+          <label for="allergies">Allergies</label>
+          <textarea id="allergies" name="allergies" placeholder="Médicamenteuses, alimentaires…"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="atcd-med">Antécédents médicaux</label>
+          <textarea id="atcd-med" name="atcdMed" placeholder="Cardio-respiratoires, neuro, ORL, autres…"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="atcd-anesth">Antécédents anesthésiques / chirurgicaux</label>
+          <textarea id="atcd-anesth" name="atcdAnesth" placeholder="Intubation difficile, NVPO, complications…"></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="treatments">Traitements habituels</label>
+            <textarea id="treatments" name="treatments"></textarea>
+          </div>
+          <div class="field-group">
+            <label for="treatments-day">Traitement du jour</label>
+            <textarea id="treatments-day" name="treatmentsDay"></textarea>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="fast-liq">Jeûne liquides (h)</label>
+            <input id="fast-liq" name="fastLiq" type="number" min="0" max="48" step="0.5" />
+          </div>
+          <div class="field-group">
+            <label for="fast-sol">Jeûne solides (h)</label>
+            <input id="fast-sol" name="fastSol" type="number" min="0" max="48" step="0.5" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="tabac">Tabagisme</label>
+          <textarea id="tabac" name="tabac" placeholder="Non-fumeur / Fumeur actif (nb cigarettes/j) / Sevré depuis..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="alcool">Consommation d'alcool</label>
+          <textarea id="alcool" name="alcool" placeholder="Occasionnel / Régulier / Quantité..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="notes">Particularités / remarques</label>
+          <textarea id="notes" name="notes"></textarea>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="indication-chir">Indication chirurgicale</label>
+        <textarea id="indication-chir" name="indication-chir"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label for="op-effectuee">Opération effectuée</label>
+        <textarea id="op-effectuee" name="op-effectuee"></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label for="met">MET (estimation)</label>
+          <input id="met" name="met" type="number" min="1" max="20" />
+        </div>
+        <div class="field-group">
+          <label for="iot-diff">IOT difficile (oui/non + détails)</label>
+          <textarea id="iot-diff" name="iot-diff"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="vvp-diff">VVP difficile (oui/non + détails)</label>
+          <textarea id="vvp-diff" name="vvp-diff"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECKLIST VAMMPIRE -->
+    <section class="card" id="checklist-section">
+      <!-- V -->
+      <section class="subcard">
+        <div class="section-header">
+          <span class="section-letter">V</span>
+          <h2>Voie veineuse</h2>
+        </div>
+        <div class="items">
+          <label><input type="checkbox" class="vammmpire-item" data-id="V1"><span>2 calibres sur plateau</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="V2"><span>Garrot</span></label>
+        </div>
+      </section>
+
+      <!-- A -->
+      <section class="subcard">
+        <div class="section-header">
+          <span class="section-letter">A</span>
+          <h2>Aspiration</h2>
+        </div>
+        <div class="items">
+          <label><input type="checkbox" class="vammmpire-item" data-id="A1"><span>Chaise / table opératoire testée</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="A2"><span>Aspiration dentaire / MAC testée</span></label>
+        </div>
+      </section>
+
+      <!-- M - Monitoring -->
+      <section class="subcard">
+        <div class="section-header">
+          <span class="section-letter">M</span>
+          <h2>Monitoring</h2>
+        </div>
+        <div class="items">
+          <label><input type="checkbox" class="vammmpire-item" data-id="M1"><span>SpO₂ pédiatrique ou adulte adaptée</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="M2"><span>Manchette PNI de bonne taille</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="M3"><span>CO₂ vérifié</span></label>
+        </div>
+      </section>
+
+      <!-- M - Médicaments -->
+      <section class="subcard">
+        <div class="section-header">
+          <span class="section-letter">M</span>
+          <h2>Médicaments</h2>
+        </div>
+        <div class="items">
+          <label><input type="checkbox" class="vammmpire-item" data-id="MM1"><span>Atropine / Succinylcholine prêtes</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="MM2"><span>Propofol adulte – AIVOC paramétré</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="MM3"><span>Propofol enfant – AIVOC paramétré</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="MM4"><span>Propofol bolus prêt</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="MM5"><span>Rémifentanil adulte – AIVOC paramétré</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="MM6"><span>Rémifentanil enfant – TIVA prête</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="MM7"><span>Sévoflurane – pousse-seringue prêt</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="MM8"><span>Sévoflurane – bolus et débit programmés</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="MM9"><span>Curare (p. ex. Esmeron) préparé</span></label>
+        </div>
+      </section>
+
+      <!-- P -->
+      <section class="subcard">
+        <div class="section-header">
+          <span class="section-letter">P</span>
+          <h2>Perfusion</h2>
+        </div>
+        <div class="items">
+          <label><input type="checkbox" class="vammmpire-item" data-id="P1"><span>Volume adapté préparé</span></label>
+        </div>
+      </section>
+
+      <!-- I -->
+      <section class="subcard">
+        <div class="section-header">
+          <span class="section-letter">I</span>
+          <h2>Intubation</h2>
+        </div>
+        <div class="items">
+          <label><input type="checkbox" class="vammmpire-item" data-id="I1"><span>Masque et filtre adaptés</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="I2"><span>Canules de Guedel – 2 tailles</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="I3"><span>Laryngoscope testé, lame adaptée</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="I4"><span>Tubes nasaux – 2 tailles</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="I5"><span>Tubes standards – 2 tailles</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="I6"><span>Magill, lubrifiant, raccord annelé, protection yeux, manomètre, éponge, stéthoscope</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="I7"><span>Matériel d'IOT difficile localisé et accessible</span></label>
+        </div>
+      </section>
+
+      <!-- R -->
+      <section class="subcard">
+        <div class="section-header">
+          <span class="section-letter">R</span>
+          <h2>Respirateur</h2>
+        </div>
+        <div class="items">
+          <label><input type="checkbox" class="vammmpire-item" data-id="R1"><span>Respirateur réglé (mode, VT, FR adaptés)</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="R2"><span>Oxygène ouvert et suffisant</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="R3"><span>Mode ventilatoire validé</span></label>
+        </div>
+      </section>
+
+      <!-- E -->
+      <section class="subcard">
+        <div class="section-header">
+          <span class="section-letter">E</span>
+          <h2>Équilibre & ThermiE</h2>
+        </div>
+        <div class="items">
+          <label><input type="checkbox" class="vammmpire-item" data-id="E1"><span>Toilettes OK</span></label>
+          <label><input type="checkbox" class="vammmpire-item" data-id="E2"><span>Ceinture, couverture, thermomètre</span></label>
+        </div>
+      </section>
+    </section>
+
+    <!-- HISTORIQUE -->
+    <section class="card">
+      <div class="history-header">
+        <h2>Historique local des séances</h2>
+        <button id="btn-clear-history" type="button" class="ghost small">Effacer l'historique</button>
+      </div>
+      <p class="help-text">
+        Les données sont stockées uniquement dans ce navigateur (localStorage). Aucune transmission vers un serveur.
+      </p>
+      <div class="history-table-wrapper">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Heure</th>
+              <th>Patient</th>
+              <th>Site</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
